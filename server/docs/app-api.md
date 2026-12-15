@@ -118,6 +118,14 @@ Base URL：`http://<服务器>:8848` 或 `https://print.example.com`。
 ```
 
 模拟模式：`{"online": false, "dry_run": true, "error": "模拟模式：打印机未接入"}`。
+
+在线时还会带一个可直接提示的状态摘要：
+
+- `state`：`ready` / `label_not_installed` / `label_empty` / `cover_open` / `head_hot` / `label_error`
+- `message`：中文说明，例如「未装耗材或标签纸」「耗材已用完」「打印机就绪」
+
+打印前服务端会先查一次状态；未装耗材或标签纸时会直接返回 500 和
+`error: "耗材用完或未安装"`，不会进入耗材复位和出纸流程。
 打印机未连接或状态无应答时 `online=false`，并带 `error`。
 
 ### `/api/templates` 返回（节选）

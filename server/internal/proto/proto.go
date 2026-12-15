@@ -469,6 +469,15 @@ func (j *Job) Run() error {
 		time.Sleep(300 * time.Millisecond)
 	}
 
+	// 先查一次状态：没装耗材/仓盖没关时，设备可能拒绝复位或直接报错。
+	// 不装标签纸测试时，让这里明确报“耗材用完或未安装”，而不是后面 25 秒复位超时。
+	if r, err := d.Cmd(CmdInquirySta, 0, 0, false); err == nil && len(r) >= 4 {
+		j.log("打印机状态：%x", r)
+		if _, err := checkIdle(r); err != nil {
+			return err
+		}
+	}
+
 	if j.Opts.Rehome {
 		if _, err := d.Cmd(CmdGetCtrl, 0, 0, false); err != nil {
 			return err

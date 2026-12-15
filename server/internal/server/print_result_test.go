@@ -5,6 +5,8 @@ import (
 	"errors"
 	"net/http/httptest"
 	"testing"
+
+	"t50/internal/proto"
 )
 
 func decodeResult(t *testing.T, body string) map[string]any {
@@ -43,6 +45,27 @@ func TestWritePrintResultDryRun(t *testing.T) {
 	}
 	if got["dry_run"] != true || got["blocks"] != float64(3) {
 		t.Fatalf("dry-run fields wrong: %s", r.Body.String())
+	}
+}
+
+func TestStatusSummary(t *testing.T) {
+	cases := map[string]struct {
+		raw  []byte
+		want string
+	}{
+		"ready":               {[]byte{0, 0, 0, 0}, "ready"},
+		"label empty":         {[]byte{0x04, 0, 0, 0}, "label_empty"},
+		"label not installed": {[]byte{0, 0, 0, 0x01}, "label_not_installed"},
+		"cover open":          {[]byte{0, 0, 0x08, 0}, "cover_open"},
+		"head hot":            {[]byte{0, 0x08, 0, 0}, "head_hot"},
+		"label error":         {[]byte{0x02, 0, 0, 0}, "label_error"},
+	}
+	for name, tc := range cases {
+		st := proto.ParseStatus(tc.raw)
+		got, msg := statusSummary(st)
+		if got != tc.want || msg == "" {
+			t.Fatalf("%s: got %s/%q, want %s", name, got, msg, tc.want)
+		}
 	}
 }
 

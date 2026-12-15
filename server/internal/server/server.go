@@ -180,14 +180,14 @@ func clampCopies(n int) int {
 
 func writeErr(w http.ResponseWriter, code int, err error) {
 	writeJSON(w, code, map[string]any{
-		"ok": false, "status": "failed", "printed": false, "error": err.Error(),
+		"ok": false, "status": "failed", "printed": false, "error": err.Error(), "message": err.Error(),
 	})
 }
 
 // writeAuthErr 鉴权失败时同样带上打印结果字段，方便客户端统一提示。
 func writeAuthErr(w http.ResponseWriter, code int, msg string) {
 	writeJSON(w, code, map[string]any{
-		"ok": false, "status": "failed", "printed": false, "error": msg,
+		"ok": false, "status": "failed", "printed": false, "error": msg, "message": msg,
 	})
 }
 
@@ -497,6 +497,8 @@ func handleStatus(w http.ResponseWriter, r *http.Request) {
 	for k, v := range m {
 		out[k] = v
 	}
+	state, message := statusSummary(st)
+	out["state"], out["message"] = state, message
 	writeJSON(w, 200, out)
 }
 
@@ -539,3 +541,21 @@ func handleHistory(w http.ResponseWriter, r *http.Request) {
 
 // nowString 当前时间字符串
 func nowString() string { return time.Now().Format("2006-01-02 15:04:05") }
+
+// statusSummary 把设备状态位翻译成客户端可直接显示的结果。
+func statusSummary(st proto.Status) (string, string) {
+	switch {
+	case st.LoamCakeOpen:
+		return "cover_open", "打印机仓盖打开"
+	case st.HeadTempHigh:
+		return "head_hot", "打印头过热"
+	case st.LabelNoMore:
+		return "label_empty", "耗材已用完"
+	case st.LabelNotInstalled:
+		return "label_not_installed", "未装耗材或标签纸"
+	case st.LabelReadWriteErr || st.LabelModeError || st.LabelTECOError:
+		return "label_error", "标签耗材异常"
+	default:
+		return "ready", "打印机就绪"
+	}
+}
