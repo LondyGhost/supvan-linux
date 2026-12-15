@@ -1,0 +1,49 @@
+{
+  "id": "t53136",
+  "shape": "rect",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "segments": 1,
+  "name": "32×30mm",
+  "group": "平面标签",
+  "model": "T53136",
+  "width_mm": 30.0,
+  "height_mm": 32.0,
+  "paper_direction": 1,
+  "diecut_gap": 3,
+  "paper_type": 1,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 28.0,
+      "h": 14.4,
+      "size": 16,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 16.0,
+      "w": 28.0,
+      "h": 14.4,
+      "size": 10,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    }
+  ]
+}

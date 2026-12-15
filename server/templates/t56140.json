@@ -1,0 +1,49 @@
+{
+  "id": "t56140",
+  "shape": "panel",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "segments": 1,
+  "name": "38×59mm",
+  "group": "商品价签",
+  "model": "T56140",
+  "width_mm": 38.0,
+  "height_mm": 59.0,
+  "paper_direction": 0,
+  "diecut_gap": 5,
+  "paper_type": 13,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 36.0,
+      "h": 26.6,
+      "size": 16,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 29.5,
+      "w": 36.0,
+      "h": 26.6,
+      "size": 10,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "seal_30x50",
+  "shape": "rect",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "name": "封口贴 30×50mm",
+  "group": "内置模板",
+  "model": "T0530",
+  "width_mm": 30.0,
+  "height_mm": 50.0,
+  "paper_direction": 1,
+  "diecut_gap": 3,
+  "paper_type": 1,
+  "border": true,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 28.0,
+      "h": 30.0,
+      "size": 11,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 32.0,
+      "w": 28.0,
+      "h": 16.0,
+      "size": 8,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    }
+  ],
+  "segments": 1
+}

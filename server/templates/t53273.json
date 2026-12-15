@@ -1,0 +1,49 @@
+{
+  "id": "t53273",
+  "shape": "rect",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "segments": 1,
+  "name": "22×22mm",
+  "group": "平面标签",
+  "model": "T53273",
+  "width_mm": 22.0,
+  "height_mm": 22.0,
+  "paper_direction": 1,
+  "diecut_gap": 3,
+  "paper_type": 1,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 20.0,
+      "h": 13.2,
+      "size": 11,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 13.6,
+      "w": 20.0,
+      "h": 7.5,
+      "size": 7,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    }
+  ]
+}

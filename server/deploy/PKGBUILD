@@ -1,0 +1,40 @@
+# Arch Linux 打包（AUR 风格）
+# 用法：makepkg -sfic
+# 构建前需要先跑 deploy/build.sh 生成 dist/t50-linux-amd64
+
+pkgname=t50
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="硕方 T50Pro 标签打印机工具（HID 直驱 + HTTP 服务）"
+arch=('x86_64' 'aarch64')
+url="https://github.com/LondyGhost/supvan-linux"
+license=('MIT')
+depends=('glibc' 'wqy-zenhei')
+optdepends=('cups: 可选，本工具不经过 CUPS')
+
+package() {
+    case "$CARCH" in
+        x86_64) _bin="$srcdir/t50-linux-amd64" ;;
+        aarch64) _bin="$srcdir/t50-linux-arm64" ;;
+    esac
+
+    install -Dm755 "$_bin" "$pkgdir/usr/local/bin/t50"
+    install -Dm644 /dev/null "$pkgdir/etc/udev/rules.d/99-supvan.rules"
+    cat >> "$pkgdir/etc/udev/rules.d/99-supvan.rules" <<'EOF'
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1820", ATTRS{idProduct}=="2073", MODE="0666"
+EOF
+    install -Dm644 "$srcdir/deploy/t50.service" \
+        "$pkgdir/usr/lib/systemd/system/t50.service"
+
+    # 模板（供用户参考/修改，程序用的是内嵌副本）
+    mkdir -p "$pkgdir/usr/share/t50/templates"
+    if [ -d "$srcdir/templates" ]; then
+        cp -r "$srcdir/templates/." "$pkgdir/usr/share/t50/templates/"
+    fi
+}
+
+post_install() {
+    systemctl daemon-reload 2>/dev/null || true
+    udevadm control --reload-rules 2>/dev/null || true
+    echo "服务: systemctl enable --now t50"
+}

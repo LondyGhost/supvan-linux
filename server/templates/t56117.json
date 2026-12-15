@@ -1,0 +1,49 @@
+{
+  "id": "t56117",
+  "shape": "panel",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "segments": 1,
+  "name": "35×50mm",
+  "group": "烟草价签",
+  "model": "T56117",
+  "width_mm": 50.0,
+  "height_mm": 35.0,
+  "paper_direction": 1,
+  "diecut_gap": 3,
+  "paper_type": 1,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 48.0,
+      "h": 21.0,
+      "size": 16,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 21.7,
+      "w": 48.0,
+      "h": 11.9,
+      "size": 10,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    }
+  ]
+}

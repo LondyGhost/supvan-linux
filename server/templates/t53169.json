@@ -1,0 +1,49 @@
+{
+  "id": "t53169",
+  "shape": "rect",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "segments": 1,
+  "name": "50×90mm",
+  "group": "限定花色",
+  "model": "T53169",
+  "width_mm": 50.0,
+  "height_mm": 90.0,
+  "paper_direction": 0,
+  "diecut_gap": 3,
+  "paper_type": 13,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 48.0,
+      "h": 40.5,
+      "size": 16,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 45.0,
+      "w": 48.0,
+      "h": 40.5,
+      "size": 10,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    }
+  ]
+}

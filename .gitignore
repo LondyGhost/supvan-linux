@@ -1,0 +1,30 @@
+# 构建产物
+client/build/
+client/t50png/t50png
+server/dist/
+server/t50
+*.o
+*.a
+*.so
+*.exe
+
+# 本地运行与调试
+*.log
+*.bak
+*.sefbak
+*.tmp
+artifacts/
+linux-evidence/
+.DS_Store
+Thumbs.db
+__pycache__/
+
+# 密钥与本地配置
+.env
+*.pem
+*.key
+pc_config.py
+
+# 第三方素材不随仓库分发，可用 --symbols / --frames 指定
+client/symbols.json
+client/frames.json

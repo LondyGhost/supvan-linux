@@ -1,0 +1,49 @@
+{
+  "id": "t86110",
+  "shape": "panel",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "segments": 1,
+  "name": "40×59mm",
+  "group": "医药价签",
+  "model": "T86110",
+  "width_mm": 59.0,
+  "height_mm": 40.0,
+  "paper_direction": 1,
+  "diecut_gap": 5,
+  "paper_type": 14,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 57.0,
+      "h": 24.0,
+      "size": 16,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 24.8,
+      "w": 57.0,
+      "h": 13.6,
+      "size": 10,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "t52115",
+  "shape": "flag",
+  "tail_mm": 45.0,
+  "tail_width_mm": 8.0,
+  "fold": true,
+  "segments": 1,
+  "name": "30×28mm+45",
+  "group": "T型珠宝标签",
+  "model": "T52115",
+  "width_mm": 30.0,
+  "height_mm": 28.0,
+  "paper_direction": 0,
+  "diecut_gap": 0,
+  "paper_type": 1,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 28.0,
+      "h": 16.8,
+      "size": 15,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 2,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 17.4,
+      "w": 28.0,
+      "h": 9.5,
+      "size": 9,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 2,
+      "default": ""
+    }
+  ]
+}

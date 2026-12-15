@@ -1,0 +1,49 @@
+{
+  "id": "cable_50x30",
+  "shape": "flag",
+  "tail_mm": 30.0,
+  "tail_width_mm": 20.0,
+  "fold": true,
+  "name": "线缆标签 50×30mm+30",
+  "group": "内置模板",
+  "model": "T51021",
+  "width_mm": 50.0,
+  "height_mm": 30.0,
+  "paper_direction": 1,
+  "diecut_gap": 8,
+  "paper_type": 1,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 48.0,
+      "h": 18.0,
+      "size": 13,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 2,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 19.5,
+      "w": 48.0,
+      "h": 9.0,
+      "size": 8,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 2,
+      "default": ""
+    }
+  ],
+  "segments": 2
+}

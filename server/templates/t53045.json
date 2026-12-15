@@ -1,0 +1,49 @@
+{
+  "id": "t53045",
+  "shape": "rect",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "segments": 1,
+  "name": "28×89mm",
+  "group": "平面标签",
+  "model": "T53045",
+  "width_mm": 28.0,
+  "height_mm": 89.0,
+  "paper_direction": 0,
+  "diecut_gap": 8,
+  "paper_type": 1,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 26.0,
+      "h": 40.1,
+      "size": 15,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 44.5,
+      "w": 26.0,
+      "h": 40.1,
+      "size": 9,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    }
+  ]
+}

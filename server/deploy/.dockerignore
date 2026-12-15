@@ -1,0 +1,16 @@
+.git/
+assets/
+capture/
+decompiled/
+python/
+archive/
+tools/
+dist/*
+!dist/t50-linux-amd64
+*.pyc
+__pycache__/
+*.log
+history.json
+tls/
+*.pem
+*.key

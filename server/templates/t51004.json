@@ -1,0 +1,49 @@
+{
+  "id": "t51004",
+  "shape": "double",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "segments": 1,
+  "name": "35×76mm",
+  "group": "双排线缆标签",
+  "model": "T51004",
+  "width_mm": 35.0,
+  "height_mm": 76.0,
+  "paper_direction": 0,
+  "diecut_gap": 8,
+  "paper_type": 1,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 33.0,
+      "h": 34.2,
+      "size": 16,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 2,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 38.0,
+      "w": 33.0,
+      "h": 34.2,
+      "size": 10,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 2,
+      "default": ""
+    }
+  ]
+}

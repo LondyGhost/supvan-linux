@@ -1,0 +1,49 @@
+{
+  "id": "t51126",
+  "shape": "flag",
+  "tail_mm": 45.0,
+  "tail_width_mm": 8.0,
+  "fold": true,
+  "segments": 1,
+  "name": "30×25mm+45",
+  "group": "珠宝标签",
+  "model": "T51126",
+  "width_mm": 30.0,
+  "height_mm": 25.0,
+  "paper_direction": 0,
+  "diecut_gap": 3,
+  "paper_type": 1,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 28.0,
+      "h": 15.0,
+      "size": 13,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 15.5,
+      "w": 28.0,
+      "h": 8.5,
+      "size": 8,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "t52121",
+  "shape": "jewel",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "segments": 1,
+  "name": "48×53mm",
+  "group": "T型珠宝标签",
+  "model": "T52121",
+  "width_mm": 48.0,
+  "height_mm": 53.0,
+  "paper_direction": 0,
+  "diecut_gap": 0,
+  "paper_type": 1,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 46.0,
+      "h": 23.9,
+      "size": 16,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 2,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 26.5,
+      "w": 46.0,
+      "h": 23.9,
+      "size": 10,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 2,
+      "default": ""
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "t53111",
+  "shape": "rect",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "segments": 1,
+  "name": "15×40mm",
+  "group": "平面标签",
+  "model": "T53111",
+  "width_mm": 40.0,
+  "height_mm": 15.0,
+  "paper_direction": 1,
+  "diecut_gap": 3,
+  "paper_type": 1,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 38.0,
+      "h": 9.0,
+      "size": 8,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    }
+  ]
+}

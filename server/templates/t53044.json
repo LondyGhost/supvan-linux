@@ -1,0 +1,49 @@
+{
+  "id": "t53044",
+  "shape": "rect",
+  "tail_mm": 0.0,
+  "tail_width_mm": 0.0,
+  "fold": false,
+  "segments": 1,
+  "name": "25×66mm",
+  "group": "平面标签",
+  "model": "T53044",
+  "width_mm": 25.0,
+  "height_mm": 66.0,
+  "paper_direction": 0,
+  "diecut_gap": 8,
+  "paper_type": 1,
+  "border": false,
+  "elements": [
+    {
+      "type": "text",
+      "key": "code",
+      "label": "内容",
+      "x": 1,
+      "y": 1,
+      "w": 23.0,
+      "h": 29.7,
+      "size": 13,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    },
+    {
+      "type": "text",
+      "key": "desc",
+      "label": "说明",
+      "x": 1,
+      "y": 33.0,
+      "w": 23.0,
+      "h": 29.7,
+      "size": 8,
+      "bold": false,
+      "align": "center",
+      "valign": "middle",
+      "repeat": 1,
+      "default": ""
+    }
+  ]
+}

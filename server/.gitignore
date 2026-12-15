@@ -1,0 +1,36 @@
+# 编译产物
+/dist/
+*.exe
+*.deb
+*.rpm
+*.apk
+
+# 逆向与厂商资料（不随仓库发布）
+/assets/
+/capture/
+/decompiled/
+/python/
+/archive/
+/tools/
+
+# 运行时数据与密钥
+history.json
+/config.json
+/tls/
+*.pem
+*.key
+*.crt
+.env
+.env.*
+*.log
+
+# 编辑器 / 系统文件
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 本地生成的打包临时文件
+/dist/.nfpm-*.yaml

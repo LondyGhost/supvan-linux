@@ -1,0 +1,34 @@
+# 更新日志
+
+## v2.0.0 — 2026-12-15
+
+首次把 Linux 客户端和打印服务合并到同一个公开仓库。
+
+### 客户端（`client/`）
+
+- Qt 6 Widgets 标签编辑器：新建标签、介质目录、标尺画布、对象面板。
+- 文本、条码、图片、线条、矩形、表格、符号、装饰框。
+- 双击画布直接输入、文本框随内容伸缩、多选/对齐/层序/撤销重做。
+- Excel/CSV 数据绑定与逐行连续打印。
+- `.sef` 打开与保存；PDF、ZPL、TSPL 导出。
+- 系统打印、TCP raw、CUPS raw，以及 `t50png` HID 直打。
+- 50×30 白标和 02F 旗形标真机验证。
+
+### 服务端（`server/`）
+
+- Go 单文件实现 HID 直驱、模板渲染、CLI 和 HTTP API。
+- 支持模板、自由文字、画布对象和图片光栅打印。
+- 119 个内置模板；干跑模式可脱离打印机联调。
+- 默认只监听 `127.0.0.1`；API 密钥只接受 `X-API-Key`。
+- 打印接口在任务结束后返回明确的 `ok/status/printed/copies/label/blocks/message`；
+  失败响应同样带 `ok:false/status:failed/printed:false/error`，供 App 提示成功或失败。
+- 限制请求体、图片尺寸、标签长度和单次份数。
+- 安装脚本生成随机密钥，使用 `0660` + `plugdev` 的 udev 规则。
+- 补充 systemd、Docker、Cloudflare Tunnel 示例和协议文档。
+
+### 公开仓库整理
+
+- 不包含原厂二进制、反编译工程、旧 Python 原型和一次性分析脚本。
+- 不附带原版 `symbols.json` / `frames.json` 美术素材；客户端可用 `--symbols` /
+  `--frames` 指向自己合法持有的文件。
+- 移除本机路径、内网地址、真实域名和密钥。

@@ -1,0 +1,4 @@
+# 硕方 T50Pro（HID 打印通道）
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1820", ATTRS{idProduct}=="2073", MODE="0660", GROUP="plugdev"
+# 同系列其他机型
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1820", MODE="0660", GROUP="plugdev"
