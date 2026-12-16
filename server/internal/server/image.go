@@ -13,7 +13,9 @@ import (
 	"image/png"
 	"io"
 	"net/http"
+	"net/url"
 	"strconv"
+	"strings"
 
 	"t50/internal/proto"
 	"t50/internal/render"
@@ -128,6 +130,7 @@ func handleImagePreview(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleImagePrint POST /api/print_image?width=50&height=30&fit=contain&copies=1&deepness=4&speed=60
+// 可选：paper=gap|continuous，连续纸支持 gap（毫米）及 more=1（还有后续批次）。
 func handleImagePrint(w http.ResponseWriter, r *http.Request) {
 	img, err := decodeBodyImage(r)
 	if err != nil {
@@ -145,14 +148,19 @@ func handleImagePrint(w http.ResponseWriter, r *http.Request) {
 	if v, err := strconv.Atoi(r.URL.Query().Get("copies")); err == nil {
 		copies = clampCopies(v)
 	}
-	opts := proto.DefaultOptions()
-	if v, err := strconv.Atoi(r.URL.Query().Get("deepness")); err == nil && v >= 1 && v <= 8 {
+	q := r.URL.Query()
+	opts, more, err := imageMedia(q)
+	if err != nil {
+		writeErr(w, 400, err)
+		return
+	}
+	if v, err := strconv.Atoi(q.Get("deepness")); err == nil && v >= 1 && v <= 8 {
 		opts.Deepness = v
 	}
-	if v, err := strconv.Atoi(r.URL.Query().Get("speed")); err == nil && v >= 20 && v <= 60 {
+	if v, err := strconv.Atoi(q.Get("speed")); err == nil && v >= 20 && v <= 60 {
 		opts.Speed = v
 	}
-	blocks, err := proto.BuildLabelBlocks(g, opts)
+	batch, err := imageBatch(g, opts, copies, more)
 	if err != nil {
 		writeErr(w, 500, err)
 		return
@@ -166,7 +174,7 @@ func handleImagePrint(w http.ResponseWriter, r *http.Request) {
 	if dry {
 		record.OK = true
 		appendHistory(record)
-		writePrintResult(w, copies, label, len(blocks), true)
+		writePrintResult(w, copies, label, len(batch[0]), true)
 		return
 	}
 
@@ -184,8 +192,8 @@ func handleImagePrint(w http.ResponseWriter, r *http.Request) {
 	}
 	defer dev.Close()
 
-	for i := 0; i < copies; i++ {
-		opts.Rehome = i == 0
+	for i, blocks := range batch {
+		opts.Rehome = i == 0 && opts.PaperType != 0
 		job := &proto.Job{Dev: dev, Blocks: blocks, Opts: opts}
 		if err := job.Run(); err != nil {
 			record.Error = err.Error()
@@ -196,7 +204,64 @@ func handleImagePrint(w http.ResponseWriter, r *http.Request) {
 	}
 	record.OK = true
 	appendHistory(record)
-	writePrintResult(w, copies, label, len(blocks), false)
+	writePrintResult(w, copies, label, len(batch[0]), false)
+}
+
+func imageMedia(q url.Values) (proto.Options, bool, error) {
+	opts := proto.DefaultOptions()
+	if len(q["paper"]) > 1 || len(q["gap"]) > 1 || len(q["more"]) > 1 {
+		return opts, false, errors.New("耗材参数不能重复")
+	}
+	if q.Has("paper") {
+		switch strings.ToLower(q.Get("paper")) {
+		case "continuous":
+			opts.PaperType = 0
+		case "gap":
+			opts.PaperType = 1
+		case "blackmark":
+			return opts, false, errors.New("T50Pro 暂不支持黑标定位")
+		default:
+			return opts, false, errors.New("耗材类型仅支持 gap 或 continuous")
+		}
+		opts.SetMat = true
+		opts.MatCode = proto.MaterialCode(opts.PaperType)
+		opts.StartParam = opts.MatCode
+	}
+	if q.Has("gap") {
+		gap, err := strconv.Atoi(q.Get("gap"))
+		if err != nil || gap < 0 || gap > 100 {
+			return opts, false, errors.New("间隙间隔应为 0–100 的整数，单位毫米")
+		}
+		opts.GapMM = gap
+	}
+	if q.Has("more") && q.Get("more") != "0" && q.Get("more") != "1" {
+		return opts, false, errors.New("more 仅支持 0 或 1")
+	}
+	more := q.Get("more") == "1"
+	if opts.PaperType != 0 && (opts.GapMM > 0 || more) {
+		return opts, false, errors.New("只有连续纸支持手动间隔，间隙纸由设备定位")
+	}
+	return opts, more, nil
+}
+
+// 同批共用点阵，只在任务末张去掉补白。分批处和不同标签之间都只留一次间隔。
+func imageBatch(g *image.Gray, opts proto.Options, copies int, more bool) ([][][]byte, error) {
+	if copies == 1 && !more {
+		opts.GapMM = 0
+	}
+	blocks, err := proto.BuildLabelBlocks(g, opts)
+	if err != nil {
+		return nil, err
+	}
+	batch := make([][][]byte, copies)
+	for i := range batch {
+		batch[i] = blocks
+	}
+	if opts.GapMM > 0 && !more {
+		opts.GapMM = 0
+		batch[copies-1], err = proto.BuildLabelBlocks(g, opts)
+	}
+	return batch, err
 }
 
 func decodeBodyImage(r *http.Request) (image.Image, error) {

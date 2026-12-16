@@ -464,7 +464,7 @@ func handleThumb(w http.ResponseWriter, r *http.Request) {
 
 func handleStatus(w http.ResponseWriter, r *http.Request) {
 	if dry {
-		writeJSON(w, 200, map[string]any{"online": false, "dry_run": true,
+		writeJSON(w, 200, map[string]any{"online": false, "dry_run": true, "image_media": true,
 			"error": "模拟模式：打印机未接入"})
 		return
 	}
@@ -490,7 +490,7 @@ func handleStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	st := proto.ParseStatus(resp)
-	out := map[string]any{"online": true, "raw": fmt.Sprintf("%x", resp)}
+	out := map[string]any{"online": true, "raw": fmt.Sprintf("%x", resp), "image_media": true}
 	b, _ := json.Marshal(st)
 	var m map[string]any
 	json.Unmarshal(b, &m)

@@ -268,6 +268,9 @@ Content-Type: image/png
 - 高度最大 1000 mm；图片最大 64 MB、4000 万像素。
 - `copies` 最大 99；超过 10 张时客户端应分批提交，避免单次请求拖太久。
 - `deepness` 1–8，`speed` 20–60，可选。
+- 当 `/api/status` 返回 `image_media:true` 时，`print_image` 可传 `paper=gap`（间隙纸，设备定位）或 `paper=continuous`（连续纸）。不传耗材参数沿用原有走纸逻辑。黑标定位尚未验证，`paper=blackmark` 返回 400。
+- 连续纸可传 `gap=0..100`（整数毫米，默认 0），在相邻标签间按 8 点/mm 增加空白栅格。它不修改设备的传感器或 RFID 参数。仅有一张或任务末张不补白。
+- 连续纸分批时，只在后面还有标签的请求中传 `more=1`，例如 12 张可分为 `copies=10&paper=continuous&gap=8&more=1` 和 `copies=2&paper=continuous&gap=8`。共 11 个间隔。`blocks` 为本批第一张的块数，`label` 不含额外间隔。
 
 成功：`{"ok":true,"status":"completed","printed":true,"dry_run":false,"copies":1,"label":"384x240","blocks":3,"message":"打印成功"}`。
 失败返回 `{"ok":false,"status":"failed","printed":false,"error":"..."}`。

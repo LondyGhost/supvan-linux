@@ -68,6 +68,8 @@ type Options struct {
 	MatCode int
 	// StartParam START_PRINT(19) 的参数。原版送的是同一个耗材类型码；0 = 沿用旧值 1（已验证过的行为）。
 	StartParam int
+	// GapMM 仅用于连续纸，在本张后还有下一张时补白（毫米）。
+	GapMM int
 }
 
 // DefaultOptions 默认参数，与 SupvanEditor 出厂设置一致
@@ -189,8 +191,11 @@ func BuildLabelBlocks(src *image.Gray, opts Options) ([][]byte, error) {
 		return nil, fmt.Errorf("标签点阵尺寸非法: %d×%d", w, h)
 	}
 	const advance = 6 // round(0.8 mm × 8 点/mm)，尾部补白，不循环移位
-	dst := image.NewGray(image.Rect(0, 0, w, h))
-	for y := 0; y < h; y++ {
+	if opts.GapMM < 0 || opts.GapMM > 100 || (opts.GapMM != 0 && opts.PaperType != 0) {
+		return nil, fmt.Errorf("仅连续纸可设置 0–100 mm 的间隔")
+	}
+	dst := image.NewGray(image.Rect(0, 0, w, h+opts.GapMM*8))
+	for y := 0; y < dst.Bounds().Dy(); y++ {
 		for x := 0; x < w; x++ {
 			v := byte(255)
 			if y+advance < h {
