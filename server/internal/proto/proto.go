@@ -551,13 +551,32 @@ func (j *Job) Run() error {
 	}
 
 	time.Sleep(wait)
+	// 打印结束后至少连续两次读到空闲且无故障，才认为这一份完成；
+	// 没装耗材时设备可能先短暂空闲再报错，也会在这里被捕获。
+	idleCount := 0
 	deadline := time.Now().Add(15 * time.Second)
 	for time.Now().Before(deadline) {
 		r, err := d.Cmd(CmdInquirySta, 0, 0, false)
 		if err == nil && len(r) >= 4 {
-			idle, err := checkIdle(r)
-			if err != nil || idle {
-				return err
+			// 等待期间设备可能报告耗材错误或仓盖打开，这是真实故障，不要吞掉。
+			s := ParseStatus(r)
+			switch {
+			case s.LabelNoMore || s.LabelNotInstalled:
+				return fmt.Errorf("耗材用完或未安装")
+			case s.LoamCakeOpen:
+				return fmt.Errorf("打印机仓盖打开")
+			case s.HeadTempHigh:
+				return fmt.Errorf("打印头过热")
+			case s.LabelReadWriteErr || s.LabelModeError || s.LabelTECOError:
+				return fmt.Errorf("标签耗材异常（%x）", r)
+			}
+			if !s.Printing && !MaterialBusy(r) {
+				idleCount++
+				if idleCount >= 2 {
+					return nil
+				}
+			} else {
+				idleCount = 0
 			}
 		}
 		time.Sleep(200 * time.Millisecond)
