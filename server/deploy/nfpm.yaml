@@ -16,9 +16,8 @@ provides:
 description: |
   硕方 T50Pro 本地及远程打印服务（CLI 与 HTTP API）
   支持标签预览与打印、手机接入、模拟出图。
-depends:
-  - "fonts-wqy-zenhei | fonts-noto-cjk"
-
+# 字体依赖按发行版分别声明（见 overrides）：Debian fonts-wqy-zenhei /
+# Fedora wqy-zenhei-fonts / Arch wqy-zenhei。
 contents:
   - src: ${BIN}
     dst: /usr/bin/supvan-server
@@ -29,8 +28,10 @@ contents:
   - src: ./deploy/99-supvan.rules
     dst: /etc/udev/rules.d/99-supvan.rules
     type: config
+  # /usr/lib/systemd/system 在三个发行版都是规范位置；Arch 的 /lib 归
+  # filesystem 所有，pacman 拒绝写入 /lib/systemd。
   - src: ./deploy/t50.service
-    dst: /lib/systemd/system/t50.service
+    dst: /usr/lib/systemd/system/t50.service
 
 overrides:
   deb:
@@ -38,7 +39,7 @@ overrides:
       - fonts-wqy-zenhei | fonts-noto-cjk
   rpm:
     depends:
-      - fonts-wqy-zenhei
+      - wqy-zenhei-fonts
   archlinux:
     depends:
       - wqy-zenhei
