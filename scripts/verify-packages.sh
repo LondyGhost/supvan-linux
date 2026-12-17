@@ -6,7 +6,7 @@ runtime="${PACKAGE_TOOL:-docker}"
 dist="$repo/dist"
 rc=/tmp/supvan_dryrun_verify.py
 cat > "$rc" <<'PY'
-import glob,json,sys,time,subprocess,urllib.request
+import glob,json,shutil,sys,time,subprocess,urllib.request
 base='http://127.0.0.1:18848/api/'
 for i in range(40):
     try:
@@ -18,7 +18,8 @@ for i in range(40):
         time.sleep(.4)
 else: raise SystemExit('server health failed')
 client=glob.glob('/pkg/supvan-client_*_amd64.deb')
-if client:
+# 依赖清单断言只在 deb 分支的容器里执行（那里才有 dpkg-deb）。
+if client and shutil.which('dpkg-deb'):
     deps=subprocess.check_output(['dpkg-deb','--field',client[0],'Depends'],text=True).split(',')
     print('DEB_DEPENDS',deps)
     assert any(d.strip().startswith('libqt6printsupport6') for d in deps), deps
@@ -48,7 +49,7 @@ for ptype in "$@"; do
             ;;
           zst)
             # pacman 装本地包用 -U（-S 会把路径按「仓库/包名」解析）；依赖来自先同步的仓库。
-            pacman -Sy --noconfirm --needed binutils
+            pacman -Sy --noconfirm --needed python binutils
             pacman -U --noconfirm --needed --assume-installed wqy-zenhei ./pkg/supvan-client-*.pkg.tar.zst ./pkg/supvan-server-*.pkg.tar.zst
             pacman -Q supvan-client supvan-server
             ;;
