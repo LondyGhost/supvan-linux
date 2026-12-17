@@ -17,7 +17,7 @@ for i in range(40):
     except (OSError,ValueError):
         time.sleep(.4)
 else: raise SystemExit('server health failed')
-client=glob.glob('/pkg/supvan-client_2.0.0_amd64.deb')
+client=glob.glob('/pkg/supvan-client_*_amd64.deb')
 if client:
     deps=subprocess.check_output(['dpkg-deb','--field',client[0],'Depends'],text=True).split(',')
     print('DEB_DEPENDS',deps)
@@ -33,7 +33,8 @@ for ptype in "$@"; do
         *) echo "未知包格式: $ptype" >&2; exit 2 ;;
     esac
     echo "==> 验证干净系统安装：$ptype"
-    "$runtime" run --rm --network "${VERIFY_NETWORK:-bridge}" -v "$dist:/pkg:ro" -v "$rc:/verify.py:ro" "$image" bash -euxc '
+    "$runtime" run --rm --network "${VERIFY_NETWORK:-bridge}" -e VERIFY_VERSION="${VERIFY_VERSION:-2.0.0}" \
+        -v "$dist:/pkg:ro" -v "$rc:/verify.py:ro" "$image" bash -euxc '
         case '"$ptype"' in
           deb)
             export DEBIAN_FRONTEND=noninteractive
@@ -58,7 +59,7 @@ for ptype in "$@"; do
         readelf -d /usr/lib/supvan/plugins/platforms/libqxcb.so | grep RUNPATH
         find /usr/lib/supvan -type f -name "*.so*" -exec sh -c '\''test "$(stat -c %s "$1")" -gt 4096 || exit 1'\'' _ {} \;
         cd /tmp
-        supvan-server version | grep "supvan-server 2.0.0"
+        supvan-server version | grep "supvan-server $VERIFY_VERSION"
         supvan-server list | grep "商品价签"
         mkdir -p /tmp/t50test
         T50_DRYRUN=1 T50_AUTH= T50_DATA=/tmp/t50test supvan-server serve --host 127.0.0.1 --port 18848 >/tmp/t50.log 2>&1 &

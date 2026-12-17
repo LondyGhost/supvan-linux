@@ -21,7 +21,7 @@ for t in "${types[@]}"; do
     echo "==> 客户端：$t"
     # 系统编译器通过临时目录和 overlay；不写宿主，网络隔离。
     "$runtime" run --rm --privileged --pull=never --network none --entrypoint /bin/bash \
-        --tmpfs /tmp -e NFPM=/usr/local/bin/nfpm -e GO_BIN=/opt/supvan-go/bin/go \
+        --tmpfs /tmp -e GO_BIN=/opt/supvan-go/bin/go \
         -e GOPATH=/opt/supvan-go-mod -e GOMODCACHE=/opt/supvan-go-mod/pkg/mod -e GOCACHE=/tmp/go-build \
         -v "$portable/release-export:/workspace:ro" -v "$repo/dist:/out" \
         -v "$portable/go124:/opt/supvan-go:ro" -v "$portable/gocache:/opt/supvan-go-mod:ro" \

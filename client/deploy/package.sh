@@ -26,9 +26,15 @@ fi
 finder="$(command -v patchelf || true)"
 if [[ ! -x "$NFPM" ]]; then echo "需要 nfpm v2.41.0：https://nfpm.goreleaser.com/install/" >&2; exit 1; fi
 if [[ -z "$finder" ]]; then echo "缺少 patchelf" >&2; exit 1; fi
-for tool in cmake ninja go readelf ldd; do
+for tool in cmake ninja readelf ldd; do
     command -v "$tool" >/dev/null || { echo "缺少 $tool" >&2; exit 1; }
 done
+# Go 工具链不一定在 PATH（容器里常以 GO_BIN 指向挂载的独立工具链）。
+GO_BIN="${GO_BIN:-go}"
+case "$GO_BIN" in
+    */*) [[ -x "$GO_BIN" ]] || { echo "缺少 go：$GO_BIN" >&2; exit 1; } ;;
+    *) command -v "$GO_BIN" >/dev/null || { echo "缺少 $GO_BIN" >&2; exit 1; } ;;
+esac
 build="$ROOT/build-package/$version"
 pkg="$build/stage-$arch"
 cm="$build/cmake-$arch"
@@ -40,7 +46,6 @@ cmake --build "$cm" -j"$(nproc)"
 DESTDIR="$pkg" cmake --install "$cm" --strip
 mkdir -p "$pkg/usr/libexec/supvan"
 # HID 助手是静态 Go 程序；使用 Go 1.24+ 工具链，模块本地缓存可在构建前预热。
-GO_BIN="${GO_BIN:-go}"
 (cd "$ROOT/supvan-hid" && "$GO_BIN" version && "$GO_BIN" mod download && CGO_ENABLED=0 GOOS=linux GOARCH="$arch" GOTOOLCHAIN=local "$GO_BIN" build -trimpath -ldflags="-s -w" -o "$pkg/usr/libexec/supvan/supvan-hid" ./cmd/supvan-hid)
 bin="$pkg/usr/bin/supvan" libdir="$pkg/usr/lib/supvan" icon_dir="$pkg/usr/share/icons/hicolor"
 mkdir -p "$libdir" "$pkg/usr/share/applications" "$pkg/usr/share/doc/supvan-client"

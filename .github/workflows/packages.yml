@@ -1,0 +1,155 @@
+# 出包流水线：DEB / RPM / ZST 三格式的客户端与服务端安装包，打 tag（v*）时发布 Release。
+# 本地无需保留发行版 SDK 镜像；脚本链路见 package.sh 与 scripts/ 说明。
+name: packages
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  client:
+    name: 客户端 ${{ matrix.fmt }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        fmt: [deb, rpm, zst]
+        include:
+          - { fmt: deb, image: supvan-deb-dev:2.0.0 }
+          - { fmt: rpm, image: supvan-fedora-dev:2.0.0 }
+          - { fmt: zst, image: supvan-arch-dev:2.0.0 }
+    env:
+      SUPVAN_PACKAGER: docker
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 解析版本号
+        run: |
+          if [[ "$GITHUB_REF_NAME" == v* ]]; then
+              echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+              v="$(sed -nE 's/^project\(SupvanLabelPrototype *VERSION ([0-9.]+).*/\1/p' client/CMakeLists.txt).0"
+              echo "VERSION=$v" >> "$GITHUB_ENV"
+          fi
+
+      - name: 构建发行版 SDK 镜像
+        run: ./scripts/build-package-images.sh ${{ matrix.fmt }}
+
+      - name: 准备工作区与 Go 工具链
+        run: |
+          mkdir -p .packaging/workspace/go124 .packaging/workspace/gocache
+          curl -fLsS https://dl.google.com/go/go1.24.4.linux-amd64.tar.gz \
+            | tar -xz --no-same-owner -C .packaging/workspace/go124 --strip-components=1
+          .packaging/workspace/go124/bin/go version
+          cp LICENSE .packaging/workspace/LICENSE
+          mkdir -p .packaging/workspace/release-export/supvan-linux/client
+          (cd client && tar --exclude=./build --exclude=./build-package \
+              --exclude=./supvan-hid/supvan-hid --exclude=./supvan-hid/t50png \
+              --exclude=./t50png/supvan-hid --exclude=./t50png/t50png -cf - .) \
+            | tar -xf - -C .packaging/workspace/release-export/supvan-linux/client
+
+      - name: 预热 Go 模块缓存
+        run: |
+          docker run --rm \
+            -v "$PWD/client/supvan-hid:/src:ro" \
+            -v "$PWD/.packaging/workspace/go124:/opt/supvan-go:ro" \
+            -v "$PWD/.packaging/workspace/gocache:/opt/supvan-go-mod" \
+            -e GOPATH=/opt/supvan-go-mod -e GOMODCACHE=/opt/supvan-go-mod/pkg/mod \
+            -e GOCACHE=/tmp/go-build \
+            --entrypoint /bin/bash "${{ matrix.image }}" \
+            -euc 'cp -a /src /tmp/hid && cd /tmp/hid && /opt/supvan-go/bin/go mod download'
+
+      - name: 编译打包
+        run: bash scripts/package-containers.sh ${{ matrix.fmt }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-${{ matrix.fmt }}
+          path: dist/supvan-client*
+          if-no-files-found: error
+
+  server:
+    name: 服务端
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+      - name: 安装 nfpm v2.41.0
+        run: |
+          curl -fLsS https://github.com/goreleaser/nfpm/releases/download/v2.41.0/nfpm_2.41.0_Linux_x86_64.tar.gz \
+            | sudo tar -xz --no-same-owner -C /usr/local/bin nfpm
+          nfpm --version | grep 2.41.0
+      - name: 解析版本号
+        run: |
+          if [[ "$GITHUB_REF_NAME" == v* ]]; then
+              echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+              v="$(sed -nE 's/^project\(SupvanLabelPrototype *VERSION ([0-9.]+).*/\1/p' client/CMakeLists.txt).0"
+              echo "VERSION=$v" >> "$GITHUB_ENV"
+          fi
+      - name: 打包（amd64 + arm64）
+        run: bash server/deploy/package.sh deb rpm zst
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server
+          path: server/dist/supvan-server*
+          if-no-files-found: error
+
+  verify:
+    name: 干净系统验证 ${{ matrix.fmt }}
+    needs: [client, server]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        fmt: [deb, rpm, zst]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{client-*,server}'
+          merge-multiple: true
+          path: dist
+      - name: 验证安装与自检
+        run: |
+          ls -lh dist/
+          if [[ "$GITHUB_REF_NAME" == v* ]]; then
+              v="${GITHUB_REF_NAME#v}"
+          else
+              v="$(sed -nE 's/^project\(SupvanLabelPrototype *VERSION ([0-9.]+).*/\1/p' client/CMakeLists.txt).0"
+          fi
+          VERIFY_VERSION="$v" bash scripts/verify-packages.sh ${{ matrix.fmt }}
+
+  release:
+    name: 发布 Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{client-*,server}'
+          merge-multiple: true
+          path: dist
+      - name: 校验和
+        run: |
+          (cd dist && sha256sum supvan-* > SHA256SUMS && cat SHA256SUMS)
+      - name: 创建 Release 并上传
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --generate-notes dist/* || \
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
