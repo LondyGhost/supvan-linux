@@ -47,7 +47,9 @@ for ptype in "$@"; do
             rpm -q supvan-client supvan-server
             ;;
           zst)
-            pacman -Sy --noconfirm --needed --assume-installed wqy-zenhei ./pkg/supvan-client-*.pkg.tar.zst ./pkg/supvan-server-*.pkg.tar.zst binutils
+            # pacman 装本地包用 -U（-S 会把路径按「仓库/包名」解析）；依赖来自先同步的仓库。
+            pacman -Sy --noconfirm --needed binutils
+            pacman -U --noconfirm --needed --assume-installed wqy-zenhei ./pkg/supvan-client-*.pkg.tar.zst ./pkg/supvan-server-*.pkg.tar.zst
             pacman -Q supvan-client supvan-server
             ;;
         esac
