@@ -1,23 +1,29 @@
-# nfpm 打包配置 —— 由 deploy/package.sh 生成实例时替换 ${BIN} 和 ${ARCH}
-name: t50
+# nfpm 配置，由 package.sh 填充 BIN / ARCH / VERSION。
+name: supvan-server
 arch: ${ARCH}
 platform: linux
 version: ${VERSION}
 section: utils
 priority: extra
-maintainer: "T50 Project"
-description: |-
-  硕方 T50Pro 标签打印机工具（Linux 版）
-  通过 HID 直接驱动打印机，内置 HTTP 服务与手机端网页。
+maintainer: "Supvan Linux"
+vendor: Supvan Linux
 homepage: https://github.com/LondyGhost/supvan-linux
 license: MIT
-
+replaces:
+  - t50
+provides:
+  - t50
+description: |
+  硕方 T50Pro 本地及远程打印服务（CLI 与 HTTP API）
+  支持标签预览与打印、手机接入、模拟出图。
 depends:
   - "fonts-wqy-zenhei | fonts-noto-cjk"
 
 contents:
   - src: ${BIN}
-    dst: /usr/local/bin/t50
+    dst: /usr/bin/supvan-server
+    file_info:
+      mode: 0755
   - src: ./templates
     dst: /usr/share/t50/templates
   - src: ./deploy/99-supvan.rules
@@ -26,6 +32,18 @@ contents:
   - src: ./deploy/t50.service
     dst: /lib/systemd/system/t50.service
 
+overrides:
+  deb:
+    depends:
+      - fonts-wqy-zenhei | fonts-noto-cjk
+  rpm:
+    depends:
+      - fonts-wqy-zenhei
+  archlinux:
+    depends:
+      - wqy-zenhei
+
 scripts:
   postinstall: ./deploy/scripts/postinstall.sh
   preremove: ./deploy/scripts/preremove.sh
+  postremove: ./deploy/scripts/postremove.sh

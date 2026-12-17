@@ -27,7 +27,7 @@ func loadGrid(t *testing.T, path string) *image.Gray {
 	return g
 }
 
-// cal11 是 50×30 白标实打通过的四角标尺及当时 t50png 导出的打印头点阵。
+// cal11 是 50×30 白标实打通过的四角标尺及当时 supvan-hid（原 t50png）导出的打印头点阵。
 func TestLabelCal11(t *testing.T) {
 	src := loadGrid(t, "testdata/cal11_grid_inset_50x30.png")
 	want := loadGrid(t, "testdata/cal11_dump.png")

@@ -138,7 +138,7 @@ public:
     // 不碰打印机。返回值是每行的摘要（行号 / 墨点比例 / 文件）。
     QString dumpExcelPrintPreview(const QString &range, const QString &outDir);
     // CLI 用：按范围真的逐行送打印机（与「打印设置 → 确定」同一条 HID 链路）。
-    // 用 SUPVAN_T50PNG 指向替身脚本就能在无打印机时验证逐行循环与参数。
+    // 用 SUPVAN_HID 指向替身脚本就能在无打印机时验证逐行循环与参数。
     bool printExcelRange(const QString &range, int copies, QString *error);
     // CLI 用：把当前画布打一张（单张，与「打印设置 → 确定」同链路）。
     // 对位/试打这类只有模板没有表格的场合用它（`--print-once`）。
@@ -146,7 +146,7 @@ public:
     // CLI 用：设置「打印设置」里的份数（A3）。`--copies` 同时作用于
     // --print-once（光栅直打）与 --export-zpl/--export-tspl（命令流）。
     void setPrintCopies(int copies);
-    // 耗材复位（t50png 的 MAT_RST：退回 + 找间隙）策略：
+    // 耗材复位（supvan-hid 的 MAT_RST：退回 + 找间隙）策略：
     //   -1 = 自动（默认）：介质带尾巴（tapeTailLength > 0，如 T51021 的 38mm+40mm）时
     //        只在整批第一张复位 —— 尾巴那 40mm 只有中间一条窄纸，每张都去找间隙会触发设备报警
     //        （原版 T50Pro 那条打印路径根本没有复位命令，靠设备自己把纸送到下一张）；
@@ -155,7 +155,7 @@ public:
     int rehomeMode() const { return rehomeMode_; }
     // 真正生效的策略（把「自动」按介质算成 0/1）。
     int effectiveRehomeMode() const;
-    // 耗材类型声明（原版 DoPrint 的 SET_MAT(26)，t50png 的 --set-mat）：
+    // 耗材类型声明（原版 DoPrint 的 SET_MAT(26)，supvan-hid 的 --set-mat）：
     //   0 = 不发（默认，保持以前的行为）；-1 = 自动（按当前介质的 PaperType 算，
     //   连续→1 / 间隙→2 / 卡贴→3）；1..3 = 指定。原版两次都送这个码
     //   （SET_MAT 和 START_PRINT 的参数），间隙/尾巴的毫米数从不上线。
@@ -381,12 +381,12 @@ private:
     QStringList recentFiles() const;
     void pushRecentFile(const QString &path);
     void rebuildRecentMenu();
-    // 打印设置「确定」：画布 → 8 px/mm 光栅 → t50png（HID 直出）。
+    // 打印设置「确定」：画布 → 8 px/mm 光栅 → supvan-hid（HID 直出）。
     // 失败时返回 false 并写 error；成功返回 true（状态栏由调用方更新）。
     bool printToDevice(const PrintSettings &settings, QString *error);
     // 逐行连续打印：按 printSettings_.excelRangeText 的行号循环「填行 → 光栅 → 送出」。
     bool printExcelRows(const PrintSettings &settings, QString *error);
-    // 一份光栅按份数送给 t50png（printToDevice / printExcelRows 共用）。
+    // 一份光栅按份数送给 supvan-hid（printToDevice / printExcelRows 共用）。
     // rehome：这次调用做不做耗材复位（MAT_RST）。
     bool printRaster(const QImage &raster, const PrintSettings &settings, int copies,
                      const QString &what, bool rehome, QString *error);
@@ -413,7 +413,7 @@ private:
     // （不浪费版 78×25 在 papers.json 里根本没有对应预设）。
     PaperPreset outputPaper() const;
     // 走纸轴是不是画布页的「宽」（T51021/02F 这种带宽 < 标签长的介质）。
-    // 是的话打印光栅要转 90° 再送 t50png。判断依据与理由见 .cpp 里的注释。
+    // 是的话打印光栅要转 90° 再送 supvan-hid。判断依据与理由见 .cpp 里的注释。
     bool feedAlongPageWidth() const;
     void status(const QString &text, int timeoutMs = 0);
 

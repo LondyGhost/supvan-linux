@@ -122,7 +122,7 @@ sudo ./deploy/install.sh
 脚本会：
 
 1. 安装中文字体（渲染必需）。
-2. 把二进制放到 `/usr/local/bin/t50`。
+2. 安装 `supvan-server` 到 `/usr/bin/supvan-server`（Debian / Fedora / Arch 的成品包）。
 3. 创建运行用户和 `plugdev` 组，写 udev 规则（`0660`，不是 `0666`）。
 4. 生成随机 API 密钥，写入 `/etc/t50/env`（权限 `600`）。
 5. 注册 `t50.service`，开机自启，默认只监听 `127.0.0.1`。
@@ -136,7 +136,7 @@ sudo ./deploy/install.sh
 不想用 root 服务时，可以用当前用户运行，并开启 lingering 让开机后也启动：
 
 ```bash
-install -Dm755 dist/t50-linux-amd64 ~/.local/bin/t50
+install -Dm755 dist/t50-linux-amd64 ~/.local/bin/supvan-server
 mkdir -p ~/.config/t50 ~/.local/state/t50
 
 cat > ~/.config/t50/env <<EOF

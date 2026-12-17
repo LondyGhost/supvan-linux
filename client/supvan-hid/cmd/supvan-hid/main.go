@@ -1,4 +1,4 @@
-// t50png：把一张 8px/mm 的 PNG 原样送到硕方 T50Pro（hidraw）。
+// supvan-hid：把一张 8px/mm 的 PNG 原样送到硕方 T50Pro（hidraw）。
 //
 // 与 t50 print 的区别：
 //   - 不走模板渲染，输入就是最终视觉图，1px = 1dot，无缩放、无 384 夹取
@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"t50png/internal/proto"
+	"supvan-hid/internal/proto"
 )
 
 func fail(err error) {

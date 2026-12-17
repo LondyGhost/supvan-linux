@@ -14,10 +14,10 @@
 | 目录 | 内容 | 入口 |
 | --- | --- | --- |
 | [`client/`](client/) | Qt 6 Widgets 标签编辑器：模板/尺寸选择、文本/条码/图片/表格/符号、`.sef` 打开与保存、PDF/ZPL/TSPL 导出、HID 直打 | `client/build/supvan` |
-| [`server/`](server/) | Go 单二进制：命令行 + HTTP API，模板渲染、图片光栅打印、状态查询、鉴权 | `server/t50` |
+| [`server/`](server/) | Go 单二进制：命令行 + HTTP API，模板渲染、图片光栅打印、状态查询、鉴权 | `supvan-server` |
 | [`server/deploy/`](server/deploy/) | systemd、udev、Docker、nfpm、PKGBUILD | — |
 
-客户端是本地桌面程序，通过 `client/t50png` 直接写 hidraw；服务端面向手机 App、
+客户端是本地桌面程序，通过 `supvan-hid`（原 `t50png`）直接写 hidraw；服务端面向手机 App、
 脚本或远程调用，通过 HTTP 接收任务。两者是**独立程序，只是放在同一个仓库**，
 共用同一套 T50Pro 光栅协议知识，可以独立部署。
 
@@ -29,12 +29,25 @@
 ```mermaid
 flowchart LR
     subgraph Linux 主机
-        C[Qt 6 客户端] --> H[t50png / HID]
+        C[Qt 6 客户端] --> H[supvan-hid / HID]
         S[Go 打印服务] --> H
     end
     A[安卓 App / 脚本] -->|HTTPS + X-API-Key| S
     H --> P[硕方 T50Pro]
 ```
+
+## 一键生成安装包
+
+在 Linux 构建机上的仓库根目录执行 `./package.sh`，于 `dist/` 生成客户端和服务端各三种格式：
+
+| 程序 | DEB（Ubuntu/Debian） | RPM（Fedora/RHEL） | ZST（Arch Linux） |
+| --- | --- | --- | --- |
+| 客户端 `supvan-client` | `supvan-client_2.0.0_amd64.deb` | `supvan-client-2.0.0.x86_64.rpm` | `supvan-client-2.0.0-1-x86_64.pkg.tar.zst` |
+| 服务端 `supvan-server` | `supvan-server_2.0.0_amd64.deb` | `supvan-server-2.0.0.x86_64.rpm` | `supvan-server-2.0.0-1-x86_64.pkg.tar.zst` |
+
+- 首次执行 `./scripts/build-package-images.sh` 下载并准备三个发行版的 Qt 编译 SDK 和 Go 1.24。构建机需 Docker 或 Podman、bash；`package.sh` 会使用本机 nfpm 或下载 nfpm 2.41。准备完成后可以断网打包。
+- 仅打服务端运行 `./package.sh server`，仅打客户端运行 `./package.sh client`。Arm64 包需在 Arm64 构建机上构建。`./scripts/verify-packages.sh deb rpm zst` 在干净系统镜像中验证安装、启动和模拟服务。
+- 客户端包自带 Qt 运行库、X11/输入法/Qt 插件和 `supvan-hid` USB 助手；系统图形驱动与字体仍由发行版提供。两个包可以单独按需安装，服务端监听和设备权限沿用现有约定。
 
 ## 功能
 
@@ -60,8 +73,8 @@ flowchart LR
 
 ### 客户端
 
-需要 CMake 3.16+、C++17、Qt 6（Widgets / PrintSupport / Network）、zlib、Go 1.23+。
-可选：Qt6 Pdf（导入 PDF）、zint（完整一维码类型）。
+需要 CMake 3.16+、C++17、Qt 6（Widgets / PrintSupport / Network）、zlib。
+HID 助手 `supvan-hid` 需 Go 1.24+。可选：Qt6 Pdf（导入 PDF）、zint（完整一维码类型）。
 
 ```bash
 sudo pacman -S --needed base-devel cmake qt6-base qt6-tools zlib zint qt6-pdf go
@@ -74,7 +87,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)"
 
 # HID 直打辅助程序（GUI 会按相对路径查找）
-(cd t50png && go build -o t50png ./cmd/t50png)
+(cd supvan-hid && go build -o supvan-hid ./cmd/supvan-hid)
 
 ./build/supvan --papers papers.json
 ```
@@ -89,19 +102,19 @@ sudo udevadm control --reload-rules
 sudo udevadm trigger
 ```
 
-重新登录后生效。也可以把 `t50png` 放到 `PATH`，或用 `SUPVAN_T50PNG` 指定路径。
+重新登录后生效。可用 `SUPVAN_HID` 指定 `supvan-hid` 路径，旧变量 `SUPVAN_T50PNG` 仍兼容。客户端包已包含助手，通常不用单独编译。
 
 ### 服务端
 
 ```bash
 cd server
-go build -o t50 ./cmd/t50
+go build -o supvan-server ./cmd/t50
 
 # 先干跑，不接打印机
-T50_DRYRUN=1 ./t50 serve --port 8848
+T50_DRYRUN=1 ./supvan-server serve --port 8848
 
 # 真打：确保当前用户能读写 /dev/hidraw*
-./t50 serve --port 8848 --auth "$(openssl rand -hex 24)"
+./supvan-server serve --port 8848 --auth "$(openssl rand -hex 24)"
 ```
 
 完整 API、部署和协议说明见 [`server/README.md`](server/README.md)、
@@ -114,7 +127,7 @@ T50_DRYRUN=1 ./t50 serve --port 8848
 supvan-linux/
 ├── client/                 Qt 6 桌面客户端
 │   ├── src/                编辑器、画布、条码、导出、打印后端
-│   ├── t50png/             独立的 Go HID 光栅打印工具
+│   ├── supvan-hid/         Go HID 打印助手源码，构建产物为 supvan-hid
 │   ├── papers.json         介质预设（随仓库提供）
 │   ├── cal/                校准/测试图
 │   ├── samples/            .sef / Excel / CSV 样例

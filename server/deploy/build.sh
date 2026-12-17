@@ -4,9 +4,9 @@
 #   ./deploy/build.sh
 #
 # 产物在 dist/：
-#   t50-windows-amd64.exe   约 7MB
-#   t50-linux-amd64         约 7MB
-#   t50-linux-arm64         约 7MB（树莓派等）
+#   supvan-server-windows-amd64.exe   约 7MB
+#   supvan-server-linux-amd64         约 7MB
+#   supvan-server-linux-arm64         约 7MB（树莓派等）
 #
 # 静态编译，目标机不需要 Go、不需要任何依赖库。
 
@@ -23,19 +23,19 @@ mkdir -p dist
 
 echo "==> Windows amd64"
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="$LDFLAGS" \
-    -o dist/t50-windows-amd64.exe ./cmd/t50
+    -o dist/supvan-server-windows-amd64.exe ./cmd/t50
 
 echo "==> Linux amd64"
 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="$LDFLAGS" \
-    -o dist/t50-linux-amd64 ./cmd/t50
+    -o dist/supvan-server-linux-amd64 ./cmd/t50
 
 echo "==> Linux arm64"
 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="$LDFLAGS" \
-    -o dist/t50-linux-arm64 ./cmd/t50
+    -o dist/supvan-server-linux-arm64 ./cmd/t50
 
 echo
 ls -lh dist/
 echo
 echo "部署：把对应二进制拷到目标机，"
-echo "  sudo install -m755 t50-linux-amd64 /usr/local/bin/t50"
+echo "  sudo install -Dm755 supvan-server-linux-amd64 /usr/bin/supvan-server"
 echo "  或直接跑 ./deploy/install.sh"

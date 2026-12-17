@@ -1,64 +1,66 @@
 #!/usr/bin/env bash
-# 打 Linux 安装包：deb / rpm（amd64 + arm64）
-#
-#   ./deploy/package.sh                全部
-#   ./deploy/package.sh deb            只要 deb
-#   ./deploy/package.sh rpm            只要 rpm
-#
-# 产物在 dist/：
-#   t50_2.0.0_amd64.deb / t50-2.0.0.x86_64.rpm / ...arm64 版本
-#
-# 依赖：Go（编译 + 安装 nfpm）。也可以从 GitHub 下 nfpm 的预编译包。
-
+# 服务端 DEB / RPM / ZST，支持 linux/amd64 和 linux/arm64。
+#   ./deploy/package.sh [deb rpm zst] [amd64 arm64]
+# 版本来自 cmd/t50/main.go；可通过环境变量 VERSION、NFPM 覆盖。
+# 一键打包客户端和服务端：见仓库根目录 package.sh。
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-VERSION="2.0.0"
-TYPES="${1:-deb rpm}"
-PY="${PYTHON:-python3}"
-
-export PATH="$PATH:$HOME/go/bin"
-command -v go >/dev/null || { echo "找不到 go"; exit 1; }
-
-# nfpm
-if ! command -v nfpm >/dev/null 2>&1; then
-    echo "==> 安装 nfpm"
-    go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.0
-fi
-
-# 编译 Linux 二进制
-echo "==> 编译 Linux 二进制"
-export CGO_ENABLED=0
-for arch in amd64 arm64; do
-    GOOS=linux GOARCH=$arch go build -trimpath -ldflags="-s -w" \
-        -o "dist/t50-linux-$arch" ./cmd/t50
+TYPES=(deb rpm zst)
+ARCHES=(amd64 arm64)
+custom=false
+for arg in "$@"; do
+    case "$arg" in
+        deb|rpm|zst) $custom || TYPES=(); custom=true; TYPES+=("$arg") ;;
+        amd64|arm64) ARCHES=(); ARCHES+=("$arg") ;;
+        *) echo "未知参数: $arg；可用 deb rpm zst amd64 arm64" >&2; exit 2 ;;
+    esac
 done
 
-# 打包
-for arch in amd64 arm64; do
-    for ptype in $TYPES; do
-        echo "==> 打包 $ptype ($arch)"
-        BIN="dist/t50-linux-$arch"
-        case $arch in
-            amd64) debarch="amd64";   rpmarch="x86_64" ;;
-            arm64) debarch="arm64";   rpmarch="aarch64" ;;
-        esac
-        out="dist/t50_${VERSION}_${debarch}.$ptype"
-        [ "$ptype" = rpm ] && out="dist/t50-${VERSION}.${rpmarch}.$ptype"
+version="${VERSION:-$(sed -nE 's/^const version = "([^"]+)".*/\1/p' cmd/t50/main.go)}"
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]] || {
+    echo "无效版本号: $version" >&2; exit 2
+}
+export PATH="$HOME/.local/bin:$PATH"
+NFPM="${NFPM:-$(command -v nfpm || true)}"
+[[ -x "$NFPM" ]] || {
+    echo "需要 nfpm v2.41.0：https://nfpm.goreleaser.com/install/" >&2; exit 1
+}
+command -v go >/dev/null || { echo "找不到 go" >&2; exit 1; }
 
-        # 生成当次使用的 nfpm 配置（环境变量展开）
-        sed -e "s|\${ARCH}|$debarch|g" -e "s|\${VERSION}|$VERSION|g" \
-            -e "s|\${BIN}|$BIN|g" deploy/nfpm.yaml > dist/.nfpm-$arch.yaml
-        [ "$ptype" = rpm ] && sed -i "s|arch: $debarch|arch: $rpmarch|" dist/.nfpm-$arch.yaml
+mkdir -p dist
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
 
-        nfpm package -f dist/.nfpm-$arch.yaml -p $ptype -t "$out"
+for arch in "${ARCHES[@]}"; do
+    echo "==> 编译 supvan-server (linux/$arch)"
+    GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -trimpath \
+        -ldflags="-s -w" \
+        -o "$work/supvan-server-linux-$arch" ./cmd/t50
+done
+
+for arch in "${ARCHES[@]}"; do
+    case "$arch" in
+        amd64) debarch=amd64; rpmarch=x86_64 ;;
+        arm64) debarch=arm64; rpmarch=aarch64 ;;
+    esac
+    config="$work/.nfpm-$arch.yaml"
+    awk -v bin="$work/supvan-server-linux-$arch" -v arch="$debarch" -v ver="$version" '
+        { gsub(/\$\{BIN\}/, bin); gsub(/\$\{ARCH\}/, arch); gsub(/\$\{VERSION\}/, ver) }
+        { print }
+    ' deploy/nfpm.yaml > "$config"
+    for ptype in "${TYPES[@]}"; do
+        echo "==> 打包 supvan-server $ptype ($arch)"
+        if [[ "$ptype" == zst ]]; then
+            # Arch 包保留可查询的 .PKGINFO、.MTREE 和安装/卸载钩子。
+            out="dist/supvan-server-${version}-1-${rpmarch}.pkg.tar.zst"
+            "$NFPM" package --config "$config" --packager archlinux --target "$out"
+        else
+            out="dist/supvan-server_${version}_${debarch}.$ptype"
+            [[ "$ptype" == rpm ]] && out="dist/supvan-server-${version}.${rpmarch}.rpm"
+            "$NFPM" package --config "$config" --packager "$ptype" --target "$out"
+        fi
     done
 done
-
-echo
-ls -lh dist/*.deb dist/*.rpm 2>/dev/null || true
-echo
-echo "安装："
-echo "  deb : sudo apt install ./dist/t50_${VERSION}_amd64.deb"
-echo "  rpm : sudo dnf install ./dist/t50-${VERSION}.x86_64.rpm"
-echo "  arch: cd deploy && makepkg -sfic （先跑 build.sh 准备二进制）"
+echo "服务端包：$PWD/dist"
+printf '  %s\n' dist/supvan-server*.{deb,rpm,zst}

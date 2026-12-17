@@ -1,0 +1,43 @@
+# 客户端配置，由 deploy/package.sh 填入实际版本、暂存目录和各发行版库依赖。
+name: supvan-client
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: graphics
+priority: optional
+maintainer: "Supvan Linux"
+vendor: Supvan Linux
+homepage: https://github.com/LondyGhost/supvan-linux
+license: MIT
+description: |
+  硕方 T50Pro 标签编辑器（Qt 6）
+  支持编辑标签、数据导入、导出与 USB 打印。
+replaces:
+  - supvan-client
+provides:
+  - supvan-client
+
+depends:
+  - libc6
+
+contents:
+  - src: ${STAGE}/usr/bin/supvan
+    dst: /usr/bin/supvan
+    file_info:
+      mode: 0755
+  - src: ${STAGE}/usr/libexec/supvan/supvan-hid
+    dst: /usr/libexec/supvan/supvan-hid
+    file_info:
+      mode: 0755
+  - src: ${STAGE}/usr/share/supvan
+    dst: /usr/share/supvan
+  - src: ${STAGE}/usr/share/applications/supvan.desktop
+    dst: /usr/share/applications/supvan.desktop
+  - src: ${STAGE}/usr/share/icons/hicolor/64x64/apps/supvan.png
+    dst: /usr/share/icons/hicolor/64x64/apps/supvan.png
+  - src: ${STAGE}/usr/share/icons/hicolor/256x256/apps/supvan.png
+    dst: /usr/share/icons/hicolor/256x256/apps/supvan.png
+  - src: ${STAGE}/usr/share/doc/supvan-client/copyright
+    dst: /usr/share/doc/supvan-client/copyright
+  - src: ${STAGE}/usr/lib/supvan
+    dst: /usr/lib/supvan

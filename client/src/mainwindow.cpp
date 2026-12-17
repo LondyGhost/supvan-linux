@@ -39,6 +39,7 @@
 #include <QDockWidget>
 #include <QDate>
 #include <QDesktopServices>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QEventLoop>
@@ -4927,21 +4928,26 @@ QString MainWindow::dumpPrintSettings(const QString &shotPath)
 namespace {
 
 // 「打印设置 → 确定」的 HID 直出链路：画布光栅成 8 px/mm 的 PNG，再交给
-// t50png（移植仓库里的 Go 打印工具）发协议块。转置、384 点头轴压缩、
-// 0.8 mm 走纸补偿、结束判定都在 t50png 里，GUI 只负责把画布画成它认识的图。
-QString t50pngPath()
+// supvan-hid（Go USB 打印助手）发协议块。转置、384 点头轴压缩、
+// 0.8 mm 走纸补偿、结束判定都在 supvan-hid 里，GUI 只负责把画布画成它认识的图。
+QString supvanHidPath()
 {
-    const QString fromEnv = qEnvironmentVariable("SUPVAN_T50PNG");
-    if (!fromEnv.isEmpty() && QFileInfo(fromEnv).isExecutable())
-        return fromEnv;
+    for (const char *name : {"SUPVAN_HID", "SUPVAN_T50PNG"}) {
+        const QString fromEnv = qEnvironmentVariable(name);
+        if (!fromEnv.isEmpty() && QFileInfo(fromEnv).isExecutable())
+            return fromEnv;
+    }
     const QString appDir = QCoreApplication::applicationDirPath();
     const QStringList candidates = {
+        appDir + QStringLiteral("/supvan-hid"),
+        appDir + QStringLiteral("/../supvan-hid/supvan-hid"),
+        appDir + QStringLiteral("/../../supvan-hid/supvan-hid"),
+        QStringLiteral("/usr/libexec/supvan/supvan-hid"),
+        QStringLiteral("/usr/local/lib/supvan/supvan-hid"),
+        // 旧名仅用于兼容旧发行包或旧脚本；新路径优先。
         appDir + QStringLiteral("/t50png/t50png"),
-        appDir + QStringLiteral("/t50png"),
         appDir + QStringLiteral("/../t50png/t50png"),
-        appDir + QStringLiteral("/../t50png"),
         appDir + QStringLiteral("/../../t50png/t50png"),
-        // 安装到系统目录时的兜底；优先用 SUPVAN_T50PNG 指定。
         QStringLiteral("/usr/local/lib/supvan/t50png"),
     };
     for (const QString &candidate : candidates) {
@@ -4953,7 +4959,7 @@ QString t50pngPath()
 }
 
 // 普通模式：128 硬二值。打印机只有 1 bpp，光栅必须在送设备前定死黑白，
-// 否则 t50png 里再做一次阈值，抗锯齿灰边会变成断笔。
+// 否则 supvan-hid 里再做一次阈值，抗锯齿灰边会变成断笔。
 QImage binarizeGray(const QImage &gray)
 {
     return gray.convertToFormat(QImage::Format_Mono, Qt::ThresholdDither)
@@ -4999,7 +5005,7 @@ QImage ditherGray(const QImage &gray)
 
 // 画布 → 8 px/mm 单色光栅。偏移、灰度、翻转都在这一步定死；
 // 打印与 `--print-raster-shot` 取证共用，保证看到的图就是送设备的图。
-// feedAlongPageWidth：走纸轴是画布页的「宽」时要把光栅转 90°（t50png 认的是
+// feedAlongPageWidth：走纸轴是画布页的「宽」时要把光栅转 90°（supvan-hid 认的是
 // 「宽 = 头轴、高 = 走纸」，见 MainWindow::feedAlongPageWidth 的注释）。
 QImage buildPrintRaster(const PaperPreset &paper, const QVector<LabelText> &texts,
                         const QVector<LabelText> &barcodes, const QVector<PdfImage> &images,
@@ -5028,13 +5034,13 @@ QImage buildPrintRaster(const PaperPreset &paper, const QVector<LabelText> &text
     raster = settings.grayscale ? ditherGray(raster) : binarizeGray(raster);
 
     // 打印设置里的「翻转」是内容级的：0 无 / 1 水平 / 2 垂直 / 3 水平垂直。
-    switch (settings.flip) {
-    case 1: raster = raster.flipped(Qt::Horizontal); break;
-    case 2: raster = raster.flipped(Qt::Vertical); break;
-    case 3: raster = raster.flipped(Qt::Horizontal | Qt::Vertical); break;
-    default: break;
+    if (settings.flip >= 1 && settings.flip <= 3) {
+        // QImage::flipped 从 Qt 6.9 才提供；Qt 6.4（Debian/Ubuntu）使用等价的镜像变换。
+        const bool horizontal = settings.flip & 1;
+        const bool vertical = settings.flip & 2;
+        raster = raster.mirrored(horizontal, vertical);
     }
-    // 走纸轴是页宽时转 90°：t50png 认的是「宽 = 头轴、高 = 走纸」。
+    // 走纸轴是页宽时转 90°：supvan-hid 认的是「宽 = 头轴、高 = 走纸」。
     // 50×30 白标（页 50×30、带宽 50）不转 —— 那条路真机已验证；转的是 T51021/02F 那种
     // （页 38×25、带宽 25、标签长 38，走纸沿 38mm 那条边）。
     // 90° 是最近邻，不会引入插值误差（QImage::transformed 默认 FastTransformation）。
@@ -5080,11 +5086,10 @@ bool MainWindow::printRaster(const QImage &raster, const PrintSettings &settings
         return false;
     };
 
-    const QString tool = t50pngPath();
+    const QString tool = supvanHidPath();
     if (tool.isEmpty()) {
-        return fail(QStringLiteral("找不到 t50png 打印工具。\n"
-                                   "把 t50png 放在程序同级的 t50png/ 下，"
-                                   "或用环境变量 SUPVAN_T50PNG 指定路径。"));
+        return fail(QStringLiteral("找不到 USB 打印助手 supvan-hid。\n"
+                                   "请完整安装 supvan-client，或用环境变量 SUPVAN_HID 指定路径。"));
     }
     if (raster.isNull())
         return fail(QStringLiteral("光栅生成失败"));
@@ -5097,7 +5102,7 @@ bool MainWindow::printRaster(const QImage &raster, const PrintSettings &settings
         return fail(QStringLiteral("光栅写入失败：%1").arg(pngPath));
 
     // 姿态与轴向沿用 cal11 的定案：走纸 = 页高（50×30 的 30 mm 那条先出），
-    // 头轴 = 页宽，超过 384 点由 t50png 压进来。
+    // 头轴 = 页宽，超过 384 点由 supvan-hid 压进来。
     QStringList args;
     args << QStringLiteral("--png") << pngPath
          << QStringLiteral("--feed") << QStringLiteral("y")
@@ -5115,7 +5120,7 @@ bool MainWindow::printRaster(const QImage &raster, const PrintSettings &settings
         args << QStringLiteral("--set-mat") << QString::number(code);
     }
     // 耗材复位（MAT_RST：退回 + 找间隙）不是每次都做：带尾巴的耗材只在整批第一张做
-    // （见 effectiveRehomeMode 的注释）。t50png 侧默认 --rehome=true。
+    // （见 effectiveRehomeMode 的注释）。supvan-hid 侧默认 --rehome=true。
     // 同一份数里第 2 份起也不再复位 —— 设备自己会把纸送到下一张（原版 T50Pro 那条路
     // 根本没有复位命令，靠的就是这个）。
     QStringList argsRepeat = args;
@@ -5125,7 +5130,7 @@ bool MainWindow::printRaster(const QImage &raster, const PrintSettings &settings
 
     const int total = qBound(1, copies, 9999);
     for (int copy = 1; copy <= total; ++copy) {
-        // 「取消」= 打完正在出纸的这张后停：循环开头检查，不打断 t50png 正在打的。
+        // 「取消」= 打完正在出纸的这张后停：循环开头检查，不打断 supvan-hid 正在打的。
         if (printCancelRequested_)
             return fail(QStringLiteral("已取消"));
         if (total > 1)
@@ -5140,10 +5145,10 @@ bool MainWindow::printRaster(const QImage &raster, const PrintSettings &settings
         process.setProcessChannelMode(QProcess::MergedChannels);
         process.start(tool, copy == 1 ? args : argsRepeat);
         if (!process.waitForStarted(10000)) {
-            return fail(QStringLiteral("无法启动 t50png：%1\n%2")
+            return fail(QStringLiteral("无法启动 supvan-hid：%1\n%2")
                             .arg(process.errorString(), tool));
         }
-        // 走纸 30 mm / 60 mm/s 只要几百毫秒，t50png 的 --wait time 还要多等 2 s；
+        // 走纸 30 mm / 60 mm/s 只要几百毫秒，supvan-hid 的 --wait time 还要多等 2 s；
         // 120 s 足够覆盖重试和 USB 忙，真卡死就杀掉，别把界面永远挂住。
         if (!process.waitForFinished(120000)) {
             process.kill();
@@ -5153,8 +5158,8 @@ bool MainWindow::printRaster(const QImage &raster, const PrintSettings &settings
         if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
             const QString out = processTail(process.readAll());
             return fail(out.isEmpty()
-                            ? QStringLiteral("t50png 退出码 %1").arg(process.exitCode())
-                            : QStringLiteral("t50png 失败（退出码 %1）：\n%2")
+                            ? QStringLiteral("supvan-hid 退出码 %1").arg(process.exitCode())
+                            : QStringLiteral("supvan-hid 失败（退出码 %1）：\n%2")
                                   .arg(process.exitCode())
                                   .arg(out));
         }

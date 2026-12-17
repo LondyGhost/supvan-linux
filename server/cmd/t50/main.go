@@ -1,13 +1,13 @@
-// 硕方 T50Pro 打印工具（Go 版）
+// supvan-server：硕方 T50Pro 本地 / 远程打印服务
 //
-//	t50 list                                    列出模板
-//	t50 show <id>                               查看模板字段
-//	t50 print --template <id> --set k=v ...     按模板打印
-//	t50 print --text "文字" --width 50 --height 30
-//	t50 preview --template <id> --out p.png     只出预览图
-//	t50 status                                  打印机状态
-//	t50 serve --port 8848                       启动 HTTP 服务（手机端接入）
-//	t50 gui                                     启动服务并打开浏览器
+//	supvan-server list                                列出模板
+//	supvan-server show <id>                           查看模板字段
+//	supvan-server print --template <id> --set k=v     按模板打印
+//	supvan-server print --text "文字" --width 50 --height 30
+//	supvan-server preview --template <id> --out p.png 只出预览图
+//	supvan-server status                              打印机状态
+//	supvan-server serve --port 8848                   启动 HTTP 服务（手机端接入）
+//	supvan-server gui                                 启动服务并打开浏览器
 package main
 
 import (
@@ -56,7 +56,7 @@ func main() {
 	case "certgen":
 		err = cmdCertGen(args)
 	case "version", "-v", "--version":
-		fmt.Println("t50", version)
+		fmt.Println("supvan-server", version)
 	case "help", "-h", "--help":
 		usage()
 	default:
@@ -71,19 +71,19 @@ func main() {
 }
 
 func usage() {
-	fmt.Print(`硕方 T50Pro 打印工具 ` + version + `
+	fmt.Print(`supvan-server ` + version + ` — 硕方 T50Pro 打印服务
 
 用法:
-  t50 list                              列出模板
-  t50 show <模板ID>                      查看模板字段
-  t50 print --template <ID> --set k=v   按模板打印
-  t50 print --text "文字"                直接打文字
-  t50 preview --template <ID> --out p.png
-  t50 status                            打印机状态
-  t50 serve --port 8848                 启动 HTTP API 服务（默认只监听 127.0.0.1）
-  t50 serve --host 0.0.0.0 --auth <密钥>       局域网访问（务必设密钥）
-  t50 serve --tls-cert c.pem --tls-key k.pem   HTTPS
-  t50 certgen --host print.example.com  生成自签名证书
+  supvan-server list                              列出模板
+  supvan-server show <模板ID>                      查看模板字段
+  supvan-server print --template <ID> --set k=v   按模板打印
+  supvan-server print --text "文字"                直接打文字
+  supvan-server preview --template <ID> --out p.png 只出预览图
+  supvan-server status                            打印机状态
+  supvan-server serve --port 8848                 启动 HTTP API 服务（默认只监听 127.0.0.1）
+  supvan-server serve --host 0.0.0.0 --auth <密钥>       局域网访问（务必设密钥）
+  supvan-server serve --tls-cert c.pem --tls-key k.pem   HTTPS
+  supvan-server certgen --host print.example.com  生成自签名证书
 
 print/preview 参数:
   --template <ID>   模板 ID

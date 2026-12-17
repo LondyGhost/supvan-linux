@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 EnvironmentFile=%h/.config/t50/env
-ExecStart=%h/.local/bin/t50 serve
+ExecStart=%h/.local/bin/supvan-server serve
 Restart=on-failure
 RestartSec=3
 

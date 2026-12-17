@@ -1556,7 +1556,7 @@ int main(int argc, char **argv) {
     const QCommandLineOption printSettingsShotOption(QStringLiteral("print-settings-shot"),
                                                      QStringLiteral("截取「打印设置」窗口后退出。"),
                                                      QStringLiteral("path"));
-    // 打印光栅取证：把「打印设置 → 确定」真正会送给 t50png 的 8 px/mm 单色图存下来。
+    // 打印光栅取证：把「打印设置 → 确定」真正会送给 supvan-hid 的 8 px/mm 单色图存下来。
     const QCommandLineOption printRasterShotOption(QStringLiteral("print-raster-shot"),
                                                    QStringLiteral("保存打印光栅 PNG 后退出（不连打印机）。"),
                                                    QStringLiteral("path"));
@@ -1639,10 +1639,10 @@ int main(int argc, char **argv) {
         QStringLiteral("--excel-print-preview 的输出目录（默认 artifacts）。"),
         QStringLiteral("dir"));
     // 真打（无确认框）：path[#range[#copies]]，走与「打印设置 → 确定」同一条 HID 链路。
-    // 配 SUPVAN_T50PNG 指向替身脚本，可在没有打印机时验证逐行循环与 t50png 参数。
+    // 配 SUPVAN_HID 指向替身脚本，可在没有打印机时验证逐行循环与 supvan-hid 参数。
     const QCommandLineOption printExcelOption(
         QStringLiteral("print-excel"),
-        QStringLiteral("按 Excel 逐行真打印：path[#range[#copies|excel]]（需要打印机或替身 t50png）。"),
+        QStringLiteral("按 Excel 逐行真打印：path[#range[#copies|excel]]（需要打印机或替身 supvan-hid）。"),
         QStringLiteral("path[#range[#copies|excel]]"));
     // 真打（单张）：把当前画布直接打一张，对位/试打用（不需要表格）。
     const QCommandLineOption printOnceOption(
@@ -2361,7 +2361,7 @@ int main(int argc, char **argv) {
     }
     if (parser.isSet(printExcelOption)) {
         // 真打：path[#range[#copies]]。没有打印机时把 SUPVAN_T50PNG 指向替身脚本，
-        // 就能验证「逐行循环 + 每行一份光栅 + t50png 参数」这一整条链路。
+        // 就能验证「逐行循环 + 每行一份光栅 + supvan-hid 参数」这一整条链路。
         const QString spec = parser.value(printExcelOption);
         const QStringList parts = spec.split(QLatin1Char('#'));
         const QString path = parts.value(0);

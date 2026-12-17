@@ -1,8 +1,13 @@
 # 构建产物
 client/build/
+client/build-package/
 client/t50png/t50png
+client/supvan-hid/supvan-hid
+client/supvan-hid/t50png
 server/dist/
 server/t50
+.packaging/
+dist/
 *.o
 *.a
 *.so

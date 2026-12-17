@@ -25,7 +25,7 @@
   - 系统打印对话框（CUPS）；
   - TCP raw（默认 9100，发 ZPL）；
   - CUPS raw 队列（`lp -o raw`，发 TSPL）；
-  - T50Pro HID 直打：画布按 8 px/mm 光栅化，交给 `t50png` 走 hidraw，支持浓度、速度、
+  - T50Pro HID 直打：画布按 8 px/mm 光栅化，交给内置的 `supvan-hid`（原 `t50png`）走 hidraw，支持浓度、速度、
     份数、`SET_MAT` 耗材类型、复位策略和逐行 Excel 打印。
 
 ## 构建
@@ -35,7 +35,7 @@
 - CMake 3.16+、C++17 编译器
 - Qt 6：Widgets、PrintSupport、Network
 - zlib
-- Go 1.23+（只用于 `t50png`）
+- Go 1.24+（构建 `supvan-hid`；成品客户端包已包含，不需要另装 Go）
 - 可选：Qt6 Pdf（导入 PDF）、zint（完整一维码类型）、中文字体（Noto Sans CJK 等）
 
 Arch：
@@ -65,16 +65,16 @@ cmake --build build -j"$(nproc)"
 ### HID 直打辅助程序
 
 ```bash
-cd t50png
-go build -o t50png ./cmd/t50png
+cd supvan-hid
+go build -o supvan-hid ./cmd/supvan-hid
 ```
 
 GUI 会依次查找：
 
-1. 环境变量 `SUPVAN_T50PNG`
-2. 可执行文件同目录的 `t50png/t50png`
-3. 上级目录的 `t50png/t50png`（源码树里的默认布局）
-4. `/usr/local/lib/supvan/t50png`
+1. 环境变量 `SUPVAN_HID`，旧 `SUPVAN_T50PNG` 仍兼容
+2. 可执行文件同目录的 `supvan-hid`
+3. 源码树 `supvan-hid/supvan-hid`
+4. 安装路径 `/usr/libexec/supvan/supvan-hid` 或 `/usr/local/lib/supvan/supvan-hid`
 
 也可以用 `--dump-icons` 生成图标和 `.desktop` 文件，方便装进应用菜单。
 
@@ -143,7 +143,7 @@ sudo udevadm trigger
 HID 直打不经过 CUPS：
 
 1. 画布按 8 px/mm 渲染成灰度图；
-2. `t50png` 按 T50Pro 的 384 点头轴转置、压缩、补白；
+2. `supvan-hid` 按 T50Pro 的 384 点头轴转置、压缩、补白；
 3. 通过 hidraw 发送协议块，可选 `SET_MAT` 声明耗材类型；
 4. 按走纸行数和速度估算结束时间，再回读状态。
 
@@ -177,7 +177,7 @@ Go 服务的 HTTP API；客户端目前不调用服务端接口。
 client/
 ├── CMakeLists.txt
 ├── src/                 编辑器、画布、条码、Excel、导出、打印
-├── t50png/              Go HID 光栅工具
+├── supvan-hid/          Go HID 助手源码（产物 supvan-hid）
 ├── papers.json          介质预设
 ├── cal/                 校准测试图
 ├── samples/             .sef / Excel / CSV 样例

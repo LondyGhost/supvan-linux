@@ -1,4 +1,4 @@
-module t50png
+module supvan-hid
 
 go 1.24.0
 
