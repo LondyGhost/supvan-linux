@@ -41,7 +41,7 @@ jobs:
           fi
 
       - name: 构建发行版 SDK 镜像
-        run: ./scripts/build-package-images.sh ${{ matrix.fmt }}
+        run: bash scripts/build-package-images.sh ${{ matrix.fmt }}
 
       - name: 准备工作区与 Go 工具链
         run: |
