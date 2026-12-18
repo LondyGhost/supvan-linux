@@ -40,17 +40,18 @@ for ptype in "$@"; do
           deb)
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
-            apt-get install -qy --no-install-recommends ./pkg/supvan-client_*.deb ./pkg/supvan-server_*.deb python3 binutils
+            # 验证容器是 amd64：只装 amd64 包（CI 的 dist 里同时有 arm64）。
+            apt-get install -qy --no-install-recommends ./pkg/supvan-*_amd64.deb python3 binutils
             dpkg-query -W supvan-client supvan-server
             ;;
           rpm)
-            dnf -qy install --setopt=install_weak_deps=False ./pkg/supvan-client-*.rpm ./pkg/supvan-server-*.rpm python3 binutils
+            dnf -qy install --setopt=install_weak_deps=False ./pkg/supvan-*x86_64.rpm python3 binutils
             rpm -q supvan-client supvan-server
             ;;
           zst)
             # pacman 装本地包用 -U（-S 会把路径按「仓库/包名」解析）；依赖来自先同步的仓库。
             pacman -Sy --noconfirm --needed python binutils
-            pacman -U --noconfirm --needed --assume-installed wqy-zenhei ./pkg/supvan-client-*.pkg.tar.zst ./pkg/supvan-server-*.pkg.tar.zst
+            pacman -U --noconfirm --needed --assume-installed wqy-zenhei ./pkg/supvan-*x86_64.pkg.tar.zst
             pacman -Q supvan-client supvan-server
             ;;
         esac
