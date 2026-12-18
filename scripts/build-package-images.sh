@@ -11,7 +11,7 @@ for kind in "${kinds[@]}"; do
             "$runtime" build --network host --tag supvan-deb-dev:2.0.0 - <<'EOF'
 FROM debian:bookworm-slim
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -qy --no-install-recommends \
-    build-essential cmake ninja-build pkg-config qt6-base-dev qt6-pdf-dev zlib1g-dev zint-dev golang-go \
+    build-essential cmake ninja-build pkg-config qt6-base-dev qt6-pdf-dev zlib1g-dev libzint-dev golang-go \
     patchelf librsvg2-bin ca-certificates curl rpm python3 tar gzip \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 RUN curl -fLsS https://github.com/goreleaser/nfpm/releases/download/v2.41.0/nfpm_2.41.0_Linux_x86_64.tar.gz \
