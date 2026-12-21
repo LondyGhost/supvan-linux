@@ -2,10 +2,14 @@
 Type=Application
 Name=Supvan Label Editor
 Name[zh_CN]=硕方标签编辑器
+GenericName=Label Editor
+GenericName[zh_CN]=标签编辑器
 Comment=Supvan T50Pro label editor
 Comment[zh_CN]=硕方 T50Pro 标签编辑与打印
 Exec=@EXEC@ --papers /usr/share/supvan/papers.json
 Icon=@ICON@
 Terminal=false
 Categories=Graphics;Office;
+Keywords=label;printer;supvan;T50;标签;打印;
 StartupNotify=true
+StartupWMClass=supvan

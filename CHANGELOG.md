@@ -1,5 +1,9 @@
 # 更新日志
 
+## v2.0.1 — 2026-12-21
+
+- Linux 客户端安装包确保开始菜单显示图标：`.desktop` 用绝对图标路径，安装 16–512 px PNG、SVG 与 `/usr/share/pixmaps/supvan.png` 兜底，并在安装、升级和卸载后刷新图标与菜单缓存。CI 安装验证会检查菜单项和各尺寸图标。
+
 ## 未发布
 
 - 服务端产物改名为 `supvan-server`，Linux 客户端内置的 USB 助手改名为 `supvan-hid`。系统服务、运行方法和 API 不变。

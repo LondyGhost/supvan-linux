@@ -102,11 +102,18 @@ for elf in "$bin" "$libdir/plugins"/*/*.so "$libdir"/*.so*; do
     else "$finder" --set-rpath '$ORIGIN' "$elf" || true; fi
 done
 command -v rsvg-convert >/dev/null || { echo "缺少 rsvg-convert" >&2; exit 1; }
-for size in 64 256; do
+for size in 16 24 32 48 64 128 256 512; do
     mkdir -p "$icon_dir/${size}x${size}/apps"
     rsvg-convert -w "$size" -h "$size" -o "$icon_dir/${size}x${size}/apps/supvan.png" deploy/supvan.svg
 done
-sed -e 's|@EXEC@|/usr/bin/supvan|' -e 's|@ICON@|supvan|' deploy/supvan.desktop.in > "$pkg/usr/share/applications/supvan.desktop"
+# 矢量图标给按需栅格化的桌面；pixmaps 里的 PNG 给只认固定路径的开始菜单。
+mkdir -p "$icon_dir/scalable/apps" "$pkg/usr/share/pixmaps"
+cp deploy/supvan.svg "$icon_dir/scalable/apps/supvan.svg"
+cp "$icon_dir/256x256/apps/supvan.png" "$pkg/usr/share/pixmaps/supvan.png"
+# Icon 用绝对路径：不依赖图标主题查找和缓存，任何开始菜单都能直接读到。
+sed -e 's|@EXEC@|/usr/bin/supvan|' \
+    -e 's|@ICON@|/usr/share/pixmaps/supvan.png|' \
+    deploy/supvan.desktop.in > "$pkg/usr/share/applications/supvan.desktop"
 if [[ -f "$ROOT/../LICENSE" ]]; then cp "$ROOT/../LICENSE" "$pkg/usr/share/doc/supvan-client/copyright"
 else cp "$ROOT/deploy/COPYING" "$pkg/usr/share/doc/supvan-client/copyright"; fi
 chmod 755 "$bin" "$pkg/usr/libexec/supvan/supvan-hid"
@@ -142,8 +149,8 @@ else
     dep_yaml=""
     for d in "${deps[@]}"; do dep_yaml+="  - $d"$'\n'; done
 fi
-awk -v arch="$arch" -v ver="$version" -v stage="$pkg" -v deps="$dep_yaml" '
-    { gsub(/\$\{ARCH\}/, arch); gsub(/\$\{VERSION\}/, ver); gsub(/\$\{STAGE\}/, stage) }
+awk -v arch="$arch" -v ver="$version" -v stage="$pkg" -v deps="$dep_yaml" -v deploy="$ROOT/deploy" '
+    { gsub(/\$\{ARCH\}/, arch); gsub(/\$\{VERSION\}/, ver); gsub(/\$\{STAGE\}/, stage); gsub(/\$\{DEPLOY\}/, deploy) }
     /^depends:/ { print; printf "%s", deps; skipping=1; next }
     skipping && /^[[:space:]]*- / { next }
     { skipping=0; print }

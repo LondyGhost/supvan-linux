@@ -33,11 +33,33 @@ contents:
     dst: /usr/share/supvan
   - src: ${STAGE}/usr/share/applications/supvan.desktop
     dst: /usr/share/applications/supvan.desktop
+    file_info:
+      mode: 0644
+  - src: ${STAGE}/usr/share/icons/hicolor/16x16/apps/supvan.png
+    dst: /usr/share/icons/hicolor/16x16/apps/supvan.png
+  - src: ${STAGE}/usr/share/icons/hicolor/24x24/apps/supvan.png
+    dst: /usr/share/icons/hicolor/24x24/apps/supvan.png
+  - src: ${STAGE}/usr/share/icons/hicolor/32x32/apps/supvan.png
+    dst: /usr/share/icons/hicolor/32x32/apps/supvan.png
+  - src: ${STAGE}/usr/share/icons/hicolor/48x48/apps/supvan.png
+    dst: /usr/share/icons/hicolor/48x48/apps/supvan.png
   - src: ${STAGE}/usr/share/icons/hicolor/64x64/apps/supvan.png
     dst: /usr/share/icons/hicolor/64x64/apps/supvan.png
+  - src: ${STAGE}/usr/share/icons/hicolor/128x128/apps/supvan.png
+    dst: /usr/share/icons/hicolor/128x128/apps/supvan.png
   - src: ${STAGE}/usr/share/icons/hicolor/256x256/apps/supvan.png
     dst: /usr/share/icons/hicolor/256x256/apps/supvan.png
+  - src: ${STAGE}/usr/share/icons/hicolor/512x512/apps/supvan.png
+    dst: /usr/share/icons/hicolor/512x512/apps/supvan.png
+  - src: ${STAGE}/usr/share/icons/hicolor/scalable/apps/supvan.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/supvan.svg
+  - src: ${STAGE}/usr/share/pixmaps/supvan.png
+    dst: /usr/share/pixmaps/supvan.png
   - src: ${STAGE}/usr/share/doc/supvan-client/copyright
     dst: /usr/share/doc/supvan-client/copyright
   - src: ${STAGE}/usr/lib/supvan
     dst: /usr/lib/supvan
+
+scripts:
+  postinstall: ${DEPLOY}/postinstall.sh
+  postremove: ${DEPLOY}/postremove.sh

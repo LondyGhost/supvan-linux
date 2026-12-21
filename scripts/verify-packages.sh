@@ -24,6 +24,23 @@ if client and shutil.which('dpkg-deb'):
     print('DEB_DEPENDS',deps)
     assert any(d.strip().startswith('libqt6printsupport6') for d in deps), deps
     assert any(d.strip().startswith('libzint') for d in deps), deps
+# 开始菜单入口与图标：绝对图标路径、全尺寸 PNG、SVG 和 pixmaps 兜底都要装到系统目录。
+import struct
+desktop=open('/usr/share/applications/supvan.desktop',encoding='utf-8').read().splitlines()
+for line in ('Icon=/usr/share/pixmaps/supvan.png',
+             'Exec=/usr/bin/supvan --papers /usr/share/supvan/papers.json',
+             'Terminal=false','StartupWMClass=supvan'):
+    assert line in desktop, ('desktop entry',line)
+for sz in (16,24,32,48,64,128,256,512):
+    p=f'/usr/share/icons/hicolor/{sz}x{sz}/apps/supvan.png'
+    b=open(p,'rb').read(24)
+    assert b[:8]==b'\x89PNG\r\n\x1a\n',p
+    assert struct.unpack('>II',b[16:24])==(sz,sz),(p,struct.unpack('>II',b[16:24]))
+p='/usr/share/pixmaps/supvan.png'
+b=open(p,'rb').read(24)
+assert b[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',b[16:24])==(256,256),p
+assert open('/usr/share/icons/hicolor/scalable/apps/supvan.svg',encoding='utf-8').read(5)=='<svg '
+print('MENU_ICON_OK')
 print('PACKAGE_CHECK_OK')
 PY
 for ptype in "$@"; do
