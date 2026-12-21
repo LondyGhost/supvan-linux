@@ -3,7 +3,7 @@
 # 构建前需要先跑 deploy/build.sh 生成 dist/t50-linux-amd64
 
 pkgname=t50
-pkgver=2.0.0
+pkgver=2.0.1
 pkgrel=1
 pkgdesc="硕方 T50Pro 标签打印机工具（HID 直驱 + HTTP 服务）"
 arch=('x86_64' 'aarch64')

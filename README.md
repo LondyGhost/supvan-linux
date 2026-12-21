@@ -42,8 +42,8 @@ flowchart LR
 
 | 程序 | DEB（Ubuntu/Debian） | RPM（Fedora/RHEL） | ZST（Arch Linux） |
 | --- | --- | --- | --- |
-| 客户端 `supvan-client` | `supvan-client_2.0.0_amd64.deb` | `supvan-client-2.0.0.x86_64.rpm` | `supvan-client-2.0.0-1-x86_64.pkg.tar.zst` |
-| 服务端 `supvan-server` | `supvan-server_2.0.0_amd64.deb` | `supvan-server-2.0.0.x86_64.rpm` | `supvan-server-2.0.0-1-x86_64.pkg.tar.zst` |
+| 客户端 `supvan-client` | `supvan-client_2.0.1_amd64.deb` | `supvan-client-2.0.1.x86_64.rpm` | `supvan-client-2.0.1-1-x86_64.pkg.tar.zst` |
+| 服务端 `supvan-server` | `supvan-server_2.0.1_amd64.deb` | `supvan-server-2.0.1.x86_64.rpm` | `supvan-server-2.0.1-1-x86_64.pkg.tar.zst` |
 
 - 首次执行 `./scripts/build-package-images.sh` 下载并准备三个发行版的 Qt 编译 SDK 和 Go 1.24。构建机需 Docker 或 Podman、bash；`package.sh` 会使用本机 nfpm 或下载 nfpm 2.41。准备完成后可以断网打包。
 - 仅打服务端运行 `./package.sh server`，仅打客户端运行 `./package.sh client`。Arm64 包需在 Arm64 构建机上构建。`./scripts/verify-packages.sh deb rpm zst` 在干净系统镜像中验证安装、启动和模拟服务。

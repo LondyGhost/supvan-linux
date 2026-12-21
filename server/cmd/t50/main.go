@@ -28,7 +28,7 @@ import (
 	"t50/internal/server"
 )
 
-const version = "2.0.0"
+const version = "2.0.1"
 
 func main() {
 	// 不带参数（双击运行时）打印用法

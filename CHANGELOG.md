@@ -3,6 +3,7 @@
 ## v2.0.1 — 2026-12-21
 
 - Linux 客户端安装包确保开始菜单显示图标：`.desktop` 用绝对图标路径，安装 16–512 px PNG、SVG 与 `/usr/share/pixmaps/supvan.png` 兜底，并在安装、升级和卸载后刷新图标与菜单缓存。CI 安装验证会检查菜单项和各尺寸图标。
+- 服务端版本常量同步为 2.0.1，安装包验证核对 `supvan-server version`。
 
 ## 未发布
 
